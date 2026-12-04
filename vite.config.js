@@ -9,6 +9,7 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
+                'resources/css/public.css',
                 /* @chisel-passkeys */
                 'resources/js/passkeys.js',
                 /* @end-chisel-passkeys */
@@ -17,6 +18,13 @@ export default defineConfig({
             fonts: [
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
+                }),
+                bunny('Manrope', {
+                    weights: [400, 500, 600, 700, 800],
+                }),
+                bunny('Inter', {
+                    weights: [400, 500, 600, 700,
+                    ],
                 }),
             ],
         }),

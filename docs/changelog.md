@@ -6,7 +6,18 @@ The format follows a chronological structure, with the newest entries first.
 
 ## [Unreleased]
 
+### Changed
+- Standardized application entity identifiers on UUIDv7.
+- Updated profile validation rules to accept UUID string identifiers.
+- Adapted Laravel Passkeys to use an application-specific UUID-compatible
+  model without modifying vendor code.
+
 ### Added
+- UUIDv7 support for the User and Passkey models.
+- PostgreSQL integration tests for UUIDv7 identifiers, relationships,
+  foreign keys and cascading deletion.
+- Architecture Decision Record ADR-011 establishing UUIDv7 as the
+  application identifier standard.
 - Initial technical documentation structure.
 - Project README and development overview.
 - System architecture documentation.
@@ -15,11 +26,16 @@ The format follows a chronological structure, with the newest entries first.
 - English and French localization middleware.
 
 ### In Progress
+- Applying the validated authentication UUID migration to the
+  development database.
+- Extending UUIDv7 conventions to future application entities and
+  reviewing third-party package migrations for compatibility.
 - Public website implementation.
 - Bilingual public routing.
 - Automatic language preference resolution.
 - Public homepage and reusable page layouts.
 - Authentication and administrative access review.
+
 
 ### Planned
 - Content management and editorial approval workflows.

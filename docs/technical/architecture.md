@@ -166,6 +166,45 @@ A governance appointment must not automatically grant unrestricted administrativ
 
 Access control should support least privilege, separation of duties and auditable authorization decisions.
 
+### 7.1 Application Identifier Strategy
+
+The platform uses UUID version 7 (UUIDv7) as its standard identifier
+for application entities.
+
+This convention applies across application modules, including identity,
+content management, institutional governance, stakeholder management,
+meetings, projects, and monitoring and evaluation.
+
+Implementation conventions:
+
+- Application entity primary keys use PostgreSQL `uuid` columns.
+- Laravel's `HasUuids` trait generates UUIDv7 identifiers.
+- Foreign keys referencing application entities use UUID columns.
+- Many-to-many relationships use UUID-compatible pivot keys.
+- Polymorphic relationships must support UUID identifiers.
+- Third-party package migrations must be reviewed and adapted before
+  execution to prevent incompatible numeric identifiers or foreign keys.
+- Public-facing resources use localized slugs where appropriate;
+  internal UUIDs remain database identifiers.
+- Framework-managed infrastructure tables are evaluated individually.
+  Their technical identifiers are not automatically converted merely
+  to enforce the application entity convention.
+
+The authentication implementation establishes the initial reference
+for this standard:
+
+- `users.id` uses UUIDv7.
+- `passkeys.id` and `passkeys.user_id` use UUID-compatible columns.
+- `sessions.user_id` supports UUID references.
+- The application uses an extended Laravel Passkeys model to preserve
+  package functionality while supporting UUIDv7 identifiers.
+
+PostgreSQL is used for integration testing because the migration and
+schema constraints rely on PostgreSQL-specific behavior.
+
+All new application entities must follow this identifier strategy.
+Exceptions require explicit architectural justification.
+
 ## 8. Localization Architecture
 The public website initially supports:
 - English (en).

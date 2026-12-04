@@ -161,6 +161,56 @@ Each decision includes its context, rationale, consequences and implementation s
 
 **Consequences:** Future modules should be anticipated through sound boundaries and reusable foundations, but should not delay the immediate website delivery.
 
+## ADR-011: UUIDv7 as the Application Identifier Standard
+
+**Status:** Accepted
+
+**Decision:** Use UUID version 7 (UUIDv7) as the standard primary-key identifier for application entities throughout the platform.
+
+All corresponding foreign keys, relationship tables and polymorphic references must support UUID identifiers.
+
+**Context:**
+
+The platform will contain multiple interconnected domains, including identity and access management, content management, institutional governance, stakeholder management, meetings, projects and monitoring and evaluation.
+
+A consistent identifier strategy is required before these domains introduce substantial data relationships.
+
+**Rationale:**
+
+- Provides a consistent identifier strategy across application modules.
+- Supports time-ordered identifiers.
+- Avoids dependence on sequential integer identifiers for application entities.
+- Facilitates integration between modules and external systems.
+- Establishes a predictable convention for third-party package integration.
+
+**Implementation conventions:**
+
+1. Application entity primary keys use PostgreSQL `uuid` columns.
+2. Application-generated identifiers use UUIDv7.
+3. Foreign keys referencing application entities use UUID columns.
+4. Many-to-many pivot tables use UUID foreign keys.
+5. Polymorphic relationships must support UUID identifiers.
+6. Eloquent models use Laravel's `HasUuids` trait where appropriate.
+7. Package migrations must be reviewed and adapted before execution.
+8. Public-facing resources should use localized slugs where appropriate rather than exposing internal database identifiers.
+9. Framework-managed technical tables must be evaluated individually rather than automatically converting every internal identifier.
+
+**Consequences:**
+
+- New application migrations must follow this convention.
+- Existing application tables must be reviewed before introducing new relationships.
+- Third-party authentication, authorization and integration packages must be checked for UUID compatibility.
+- Database tests must verify identifier types, relationships and constraints using PostgreSQL.
+- Any exception must be explicitly documented and justified.
+
+**Implementation status:**
+
+The User and Passkey models have been configured for UUIDv7 identifiers. The authentication schema conversion has been successfully tested against PostgreSQL.
+
+The development database conversion remains pending.
+
+The project-wide UUID convention is accepted, but implementation across all future application entities remains ongoing.
+
 ## 3. Review and Change Management
 
 When a decision changes:

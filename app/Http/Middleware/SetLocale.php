@@ -7,42 +7,52 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Activates the language selected through the public URL.
+ * Activates and remembers the language selected through the public URL.
  *
  * Supported locales: English (en) and French (fr).
  *
- * This middleware is applied to the public website's
- * language-prefixed routes, not the authenticated workspace.
+ * This middleware applies to public language-prefixed routes,
+ * not the authenticated administrative workspace.
  */
 class SetLocale
 {
     /**
-     * Validate the requested locale and activate it for the current request.
+     * Validate the requested locale, activate it and remember the preference.
      *
      * @param Request $request The incoming HTTP request.
      * @param Closure $next The next middleware or request handler.
-     *
-     * @return Response The resulting HTTP response.
-     *
-     * @throws \Symfony\Component\HttpKernel\Exception\NotFoundHttpException
-     *         When the requested locale is unsupported.
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Retrieve the locale supplied through the route parameter.
+        // Retrieve the language supplied through the route parameter.
         $locale = $request->route('locale');
 
-        // Restrict the public website to its officially supported languages.
+        // Restrict the public website to its supported languages.
         $supportedLocales = ['en', 'fr'];
 
-        // Reject unsupported languages instead of silently selecting a fallback.
         if (! in_array($locale, $supportedLocales, true)) {
             abort(404);
         }
 
-        // Set the active Laravel locale for this request.
+        // Activate the selected language for the current request.
         app()->setLocale($locale);
 
-        return $next($request);
+        // Continue processing the requested public page.
+        $response = $next($request);
+
+        // Remember the explicitly selected language for future visits.
+        $response->headers->setCookie(cookie(
+            'site_locale',
+            $locale,
+            60 * 24 * 365,
+            '/',
+            null,
+            $request->isSecure(),
+            true,
+            false,
+            'lax',
+        ));
+
+        return $response;
     }
 }
