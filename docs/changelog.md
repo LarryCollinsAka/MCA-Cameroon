@@ -1,54 +1,66 @@
 ﻿# MCA Cameroon — Changelog
+All notable project changes are recorded here, with the newest entries first.
 
-All notable project changes are recorded here.
-
-The format follows a chronological structure, with the newest entries first.
+This changelog records implemented and verified changes separately from planned work. A committed technical foundation does not imply that a complete institutional module or production deployment is available.
 
 ## [Unreleased]
 
-### Changed
-- Standardized application entity identifiers on UUIDv7.
-- Updated profile validation rules to accept UUID string identifiers.
-- Adapted Laravel Passkeys to use an application-specific UUID-compatible
-  model without modifying vendor code.
+## Implemented
+- Established Laravel 13 and Livewire 4 application foundations.
+- Configured PostgreSQL as the primary relational database.
+- Implemented English and French locale middleware.
+- Implemented preferred-language redirection for the root URL.
+- Established Laravel Fortify authentication flows.
+- Disabled public self-registration and added automated tests confirming that registration endpoints are unavailable.
+- Retained password recovery, email verification, two-factor authentication and passkey
+functionality.
+- Implemented UUIDv7 identifiers for User and Passkey models.
+- Adapted authentication relationships and database columns for UUID identifiers.
+- Added PostgreSQL integration tests for UUID types, UUIDv7 identifiers, relationships and cascading deletion.
+- Added Laravel Sanctum API authentication infrastructure.
+- Added UUID-compatible PersonalAccessToken model and migration.
+- Added Spatie Laravel Permission integration with UUID-compatible Role and Permission models and migrations.
+- Added the API route foundation.
+- Removed obsolete Chisel scaffolding and the associated installation command.
+- Added an initial Wasmer deployment configuration.
 
-### Added
-- UUIDv7 support for the User and Passkey models.
-- PostgreSQL integration tests for UUIDv7 identifiers, relationships,
-  foreign keys and cascading deletion.
-- Architecture Decision Record ADR-011 establishing UUIDv7 as the
-  application identifier standard.
-- Initial technical documentation structure.
-- Project README and development overview.
-- System architecture documentation.
-- Technology stack documentation.
-- Architecture Decision Records.
-- English and French localization middleware.
+## Verified
+- PostgreSQL authentication identifier tests pass.
+- Public registration GET and POST endpoints return unavailable responses as expected.
+- The preferred-language root redirect is covered by automated tests.
+- The full automated test suite passes: 43 tests and 105 assertions.
+- The application foundation and related changes are committed locally in Git.
 
-### In Progress
-- Applying the validated authentication UUID migration to the
-  development database.
-- Extending UUIDv7 conventions to future application entities and
-  reviewing third-party package migrations for compatibility.
-- Public website implementation.
-- Bilingual public routing.
-- Automatic language preference resolution.
-- Public homepage and reusable page layouts.
-- Authentication and administrative access review.
+## Documentation
+- Established the initial technical documentation structure.
+- Added the project README and development overview.
+- Added system architecture, configuration, installation and technology-stack documentation.
+- Added the Architecture Decision Records register.
 
+## In Progress
+- Complete bilingual public website and reusable public layouts.
+- Complete localized routing and language switching.
+- CMS and database-driven content translation management.
+- Consolidated architecture and database blueprint.
+- Institutional account provisioning and invitation workflows.
+- Complete organization-scoped authorization and access policies.
+- Technical security documentation and operational procedures.
+- User guides for administrators and other authorized users.
 
-### Planned
+## Planned
+- Institutional governance and appointment management.
+- Stakeholder and organization management.
 - Content management and editorial approval workflows.
-- Role-based access control.
-- News, publications and events management.
-- Institutional stakeholder workspace.
-- Meeting, task and project management capabilities.
-- Notification integrations.
+- News, publications, events and document management.
+- Executive and administrative coordination.
+- Meeting, calendar, task and project management.
 - Monitoring and evaluation capabilities.
+- Confidential reporting and suggestions workflows.
+- Notification integrations and external services.
+- Production deployment validation, backup and recovery procedures.
+[0.1.0] — Initial Development
 
-## [0.1.0] — Initial Development
-
-### Added
+## Added
 - Laravel 13 application foundation.
 - Livewire 4 starter kit.
 - PostgreSQL database connection.
@@ -56,8 +68,16 @@ The format follows a chronological structure, with the newest entries first.
 - Authentication starter-kit infrastructure.
 - Local development environment using Laragon.
 - Initial project documentation directories.
-
-### Notes
+Notes
 - This is an initial development baseline, not a production release.
 - Planned features are not considered implemented until verified in the application.
 - Institutional content must be validated and approved before publication.
+- Production deployment has not been established by local development or the presence of deployment configuration.
+  '@ | Set-Content -Path docs/changelog.md -Encoding UTF8
+
+Then verify the changes:
+
+```powershell
+git diff --check
+git diff --stat
+```
