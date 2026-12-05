@@ -21,7 +21,7 @@ class RedirectToPreferredLocale
     /**
      * Resolve the visitor's language and redirect to its public homepage.
      *
-     * @param Closure(Request): Response $next
+     * @param  Closure(Request): Response  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -48,7 +48,7 @@ class RedirectToPreferredLocale
         $locale = $savedLocale ?? $browserLocale ?? $fallbackLocale;
 
         // Redirect to the selected language's public homepage.
-        $response = redirect()->to('/' . $locale);
+        $response = redirect()->to('/'.$locale);
 
         // Remember the resolved language for future visits.
         $response->headers->setCookie(cookie(

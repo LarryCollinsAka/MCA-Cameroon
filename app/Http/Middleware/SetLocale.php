@@ -19,8 +19,8 @@ class SetLocale
     /**
      * Validate the requested locale, activate it and remember the preference.
      *
-     * @param Request $request The incoming HTTP request.
-     * @param Closure $next The next middleware or request handler.
+     * @param  Request  $request  The incoming HTTP request.
+     * @param  Closure  $next  The next middleware or request handler.
      */
     public function handle(Request $request, Closure $next): Response
     {

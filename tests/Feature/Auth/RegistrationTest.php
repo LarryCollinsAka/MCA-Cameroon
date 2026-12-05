@@ -2,40 +2,35 @@
 
 namespace Tests\Feature\Auth;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Fortify\Features;
 use Tests\TestCase;
 
+/**
+ * Ensure that public self-registration remains disabled.
+ *
+ * Account creation must happen through an authorized provisioning
+ * or invitation workflow, not through public registration endpoints.
+ */
 class RegistrationTest extends TestCase
 {
-    use RefreshDatabase;
-
-    protected function setUp(): void
+    /**
+     * Verify that visitors cannot access a registration page.
+     */
+    public function test_public_registration_screen_is_unavailable(): void
     {
-        parent::setUp();
-
-        $this->skipUnlessFortifyHas(Features::registration());
+        $this->get('/register')
+            ->assertNotFound();
     }
 
-    public function test_registration_screen_can_be_rendered(): void
+    /**
+     * Verify that visitors cannot create accounts through registration.
+     */
+    public function test_public_registration_submission_is_unavailable(): void
     {
-        $response = $this->get(route('register'));
-
-        $response->assertOk();
-    }
-
-    public function test_new_users_can_register(): void
-    {
-        $response = $this->post(route('register.store'), [
-            'name' => 'John Doe',
-            'email' => 'test@example.com',
+        $this->post('/register', [
+            'name' => 'Unauthorized User',
+            'email' => 'unauthorized@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
-        ]);
-
-        $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
-
-        $this->assertAuthenticated();
+        ])->assertNotFound();
     }
 }

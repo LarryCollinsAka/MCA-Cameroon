@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Passkeys\Passkeys;
+use App\Models\PersonalAccessToken as AppPersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,8 +27,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Use the application UUID-compatible passkey model.
+        // Use the application UUID-compatible authentication models.
         Passkeys::usePasskeyModel(AppPasskey::class);
+        Sanctum::usePersonalAccessTokenModel(AppPersonalAccessToken::class);
+
+        $this->configureDefaults();
 
         $this->configureDefaults();
     }
