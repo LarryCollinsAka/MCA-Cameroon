@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Locales;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -9,35 +10,30 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Activates and remembers the language selected through the public URL.
  *
- * Supported locales: English (en) and French (fr).
- *
- * This middleware applies to public language-prefixed routes,
- * not the authenticated administrative workspace.
+ * Supported languages are the ACTIVE rows of the locales table (English and
+ * French until others are enabled in the CMS). This middleware applies to
+ * public language-prefixed routes, not the authenticated workspace.
  */
 class SetLocale
 {
     /**
      * Validate the requested locale, activate it and remember the preference.
      *
-     * @param  Request  $request  The incoming HTTP request.
-     * @param  Closure  $next  The next middleware or request handler.
+     * @param  Closure(Request): Response  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Retrieve the language supplied through the route parameter.
         $locale = $request->route('locale');
 
-        // Restrict the public website to its supported languages.
-        $supportedLocales = ['en', 'fr'];
-
-        if (! in_array($locale, $supportedLocales, true)) {
+        if (! Locales::isActive($locale)) {
             abort(404);
         }
 
-        // Activate the selected language for the current request.
         app()->setLocale($locale);
 
-        // Continue processing the requested public page.
+        // Generated URLs never need the locale passed explicitly.
+        \Illuminate\Support\Facades\URL::defaults(['locale' => $locale]);
+
         $response = $next($request);
 
         // Remember the explicitly selected language for future visits.

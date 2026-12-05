@@ -1,5 +1,9 @@
-﻿@php
-    $isFrench = app()->getLocale() === 'fr';
+@php
+    $currentLocale = app()->getLocale();
+    $menu = $chrome['menus']['primary'] ?? [];
+    $settings = $chrome['settings'] ?? [];
+    $switchTo = $alternates ?? [];
+    $topLink = 'py-3 text-sm font-semibold text-ink transition hover:text-brand-green';
 @endphp
 
 <header class="relative z-40 bg-white">
@@ -10,158 +14,155 @@
         <div class="w-1/3 bg-brand-yellow"></div>
     </div>
 
-    {{-- Institutional information bar --}}
+    {{-- Institutional information bar + language switch --}}
     <div class="bg-ink text-white">
         <div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-3 text-xs sm:flex-row sm:items-center sm:justify-between lg:px-8">
-            <p class="font-medium tracking-wide">
-                {{ $isFrench ? 'RÉPUBLIQUE DU CAMEROUN' : 'REPUBLIC OF CAMEROON' }}
-                <span class="mx-2 text-white/40">|</span>
-                {{ $isFrench ? 'Paix – Travail – Patrie' : 'Peace – Work – Fatherland' }}
+            <p class="font-medium uppercase tracking-wide">
+                {{ __('public.republic') }}
+                <span class="mx-2 text-white/40" aria-hidden="true">|</span>
+                <span class="normal-case">{{ __('public.motto') }}</span>
             </p>
 
-            <div class="flex items-center gap-4">
-                <span class="text-white/70">
-                    {{ $isFrench ? 'Site institutionnel' : 'Institutional website' }}
-                </span>
+            <nav class="flex items-center gap-2" aria-label="{{ __('public.choose_language') }}">
+                @foreach (($chrome['locales'] ?? []) as $language)
+                    @php
+                        $code = $language['code'];
+                        $isCurrent = $code === $currentLocale;
+                        $target = $switchTo[$code] ?? route('public.home', ['locale' => $code]);
+                    @endphp
 
-                <div class="flex items-center gap-2" aria-label="{{ $isFrench ? 'Choisir la langue' : 'Choose language' }}">
-                    <a
-                        href="{{ url('/en') }}"
-                        lang="en"
-                        hreflang="en"
-                        @if (! $isFrench) aria-current="page" class="font-bold text-brand-yellow" @else class="text-white/70 transition hover:text-white" @endif
-                    >EN</a>
+                    @unless ($loop->first)
+                        <span class="text-white/40" aria-hidden="true">/</span>
+                    @endunless
 
-                    <span class="text-white/40" aria-hidden="true">/</span>
-
-                    <a
-                        href="{{ url('/fr') }}"
-                        lang="fr"
-                        hreflang="fr"
-                        @if ($isFrench) aria-current="page" class="font-bold text-brand-yellow" @else class="text-white/70 transition hover:text-white" @endif
-                    >FR</a>
-                </div>
-            </div>
+                    <a href="{{ $target }}" lang="{{ $code }}" hreflang="{{ $code }}"
+                       title="{{ $language['native_name'] }}"
+                       @if ($isCurrent) aria-current="true" class="font-bold text-brand-yellow" @else class="text-white/80 transition hover:text-white" @endif>
+                        {{ strtoupper($code) }}
+                    </a>
+                @endforeach
+            </nav>
         </div>
     </div>
 
-    {{-- Main navigation --}}
+    {{-- Main navigation: every item below comes from the "primary" CMS menu. --}}
     <div class="border-b border-border">
-        <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-5 lg:px-8">
-            <a href="{{ url('/' . app()->getLocale()) }}" class="flex shrink-0 flex-col" aria-label="MCA Cameroon — {{ $isFrench ? 'Accueil' : 'Home' }}">
+        <div class="relative mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4 lg:px-8">
+            <a href="{{ route('public.home', ['locale' => $currentLocale]) }}" class="flex shrink-0 flex-col"
+               aria-label="{{ $settings['site.name'] ?? config('app.name') }} — {{ __('public.home') }}">
                 <span class="font-heading text-2xl font-extrabold tracking-tight text-brand-green">
-                    MCA <span class="text-ink">CAMEROON</span>
+                    {{ $settings['site.name'] ?? config('app.name') }}
                 </span>
-                <span class="mt-0.5 text-[0.65rem] font-medium uppercase tracking-[0.16em] text-ink-soft">
-                    {{ $isFrench ? 'Comité de pilotage' : 'Steering Committee' }}
-                </span>
+                @if (! empty($settings['site.tagline']))
+                    <span class="mt-0.5 text-[0.65rem] font-medium uppercase tracking-[0.16em] text-ink-soft">
+                        {{ $settings['site.tagline'] }}
+                    </span>
+                @endif
             </a>
 
-            {{-- Desktop navigation --}}
-            <nav class="hidden items-center gap-5 xl:flex" aria-label="{{ $isFrench ? 'Navigation principale' : 'Main navigation' }}">
-                <details class="group relative">
-                    <summary class="flex cursor-pointer list-none items-center gap-2 py-3 text-sm font-semibold text-ink transition hover:text-brand-green [&::-webkit-details-marker]:hidden">
-                        {{ $isFrench ? 'À propos' : 'About' }}
-                        <svg class="h-3.5 w-3.5 transition group-open:rotate-180" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                            <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </summary>
+            {{-- Desktop --}}
+            <nav class="hidden items-center gap-6 xl:flex" aria-label="{{ __('public.main_navigation') }}">
+                @foreach ($menu as $item)
+                    @php
+                        $isMega = in_array($item['layout'], ['columns', 'columns_featured'], true) && $item['children'] !== [];
+                    @endphp
 
-                    <div class="absolute left-0 top-full z-50 w-[min(920px,90vw)] border-t-2 border-brand-yellow bg-white p-8 shadow-xl">
-                        <div class="grid grid-cols-4 gap-8">
-                            <div>
-                                <h2 class="mb-4 text-xs font-bold uppercase tracking-widest text-brand-green">
-                                    {{ $isFrench ? 'MCA Cameroun' : 'MCA Cameroon' }}
-                                </h2>
-                                <ul class="space-y-3 text-sm text-ink-soft">
-                                    <li><a class="hover:text-brand-green" href="#mandate">{{ $isFrench ? 'Mandat et missions' : 'Mandate and responsibilities' }}</a></li>
-                                    <li><a class="hover:text-brand-green" href="#institutional-context">{{ $isFrench ? 'Contexte institutionnel' : 'Institutional context' }}</a></li>
-                                    <li><a class="hover:text-brand-green" href="#about">{{ $isFrench ? 'Présentation générale' : 'Overview' }}</a></li>
-                                </ul>
-                            </div>
+                    @if ($item['children'] === [])
+                        <a class="{{ $topLink }}" href="{{ $item['url'] }}" @if ($item['new_tab']) target="_blank" rel="noopener" @endif>{{ $item['label'] }}</a>
+                    @elseif ($isMega)
+                        <details class="group static">
+                            <summary class="{{ $topLink }} flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+                                {{ $item['label'] }}
+                                <svg class="h-3.5 w-3.5 transition group-open:rotate-180" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </summary>
 
-                            <div>
-                                <h2 class="mb-4 text-xs font-bold uppercase tracking-widest text-brand-green">
-                                    {{ $isFrench ? 'Gouvernance' : 'Governance' }}
-                                </h2>
-                                <ul class="space-y-3 text-sm text-ink-soft">
-                                    <li><a class="hover:text-brand-green" href="#governance">{{ $isFrench ? 'Cadre de gouvernance' : 'Governance framework' }}</a></li>
-                                    <li><a class="hover:text-brand-green" href="#steering-committee">{{ $isFrench ? 'Comité de pilotage' : 'Steering Committee' }}</a></li>
-                                    <li><a class="hover:text-brand-green" href="#stakeholders">{{ $isFrench ? 'Parties prenantes' : 'Stakeholders' }}</a></li>
-                                </ul>
-                            </div>
+                            <div class="absolute inset-x-5 top-full z-50 border-t-2 border-brand-yellow bg-white p-8 shadow-xl lg:inset-x-8">
+                                <div class="grid gap-8 lg:grid-cols-4">
+                                    @foreach ($item['children'] as $column)
+                                        <div>
+                                            @if ($column['children'] === [])
+                                                <a class="text-sm font-bold text-ink hover:text-brand-green" href="{{ $column['url'] }}">{{ $column['label'] }}</a>
+                                            @else
+                                                <h2 class="mb-4 text-xs font-bold uppercase tracking-widest text-brand-green">{{ $column['label'] }}</h2>
+                                                <ul class="space-y-3 text-sm text-ink-soft">
+                                                    @foreach ($column['children'] as $link)
+                                                        <li><a class="hover:text-brand-green" href="{{ $link['url'] }}" @if ($link['new_tab']) target="_blank" rel="noopener" @endif>{{ $link['label'] }}</a></li>
+                                                    @endforeach
+                                                </ul>
+                                            @endif
+                                        </div>
+                                    @endforeach
 
-                            <div>
-                                <h2 class="mb-4 text-xs font-bold uppercase tracking-widest text-brand-green">
-                                    {{ $isFrench ? 'Documents clés' : 'Key documents' }}
-                                </h2>
-                                <ul class="space-y-3 text-sm text-ink-soft">
-                                    <li><a class="hover:text-brand-green" href="#legal-framework">{{ $isFrench ? 'Textes réglementaires' : 'Legal framework' }}</a></li>
-                                    <li><a class="hover:text-brand-green" href="#publications">{{ $isFrench ? 'Publications' : 'Publications' }}</a></li>
-                                    <li><a class="hover:text-brand-green" href="#resources">{{ $isFrench ? 'Ressources documentaires' : 'Document resources' }}</a></li>
-                                </ul>
-                            </div>
-
-                            <div class="flex flex-col justify-between bg-surface p-5">
-                                <div>
-                                    <span class="text-xs font-bold uppercase tracking-widest text-brand-green">
-                                        {{ $isFrench ? 'Découvrir' : 'Discover' }}
-                                    </span>
-                                    <h2 class="mt-3 font-heading text-xl font-bold leading-snug text-ink">
-                                        {{ $isFrench ? 'Comprendre le rôle du MCA Cameroun' : 'Understanding the role of MCA Cameroon' }}
-                                    </h2>
-                                    <p class="mt-3 text-sm leading-relaxed text-ink-soft">
-                                        {{ $isFrench ? 'Découvrez le mandat, le cadre institutionnel et les ressources disponibles.' : 'Explore the mandate, institutional framework and available resources.' }}
-                                    </p>
+                                    @if ($item['featured'])
+                                        <div class="flex flex-col justify-between rounded-md bg-[#FFF6CC] p-5">
+                                            <div>
+                                                <h2 class="font-heading text-lg font-bold leading-snug text-ink">{{ $item['featured']['title'] }}</h2>
+                                                @if ($item['featured']['text'])
+                                                    <p class="mt-3 text-sm leading-relaxed text-ink">{{ $item['featured']['text'] }}</p>
+                                                @endif
+                                            </div>
+                                            @if ($item['url'] && $item['featured']['label'])
+                                                <a href="{{ $item['url'] }}" class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-ink underline underline-offset-4">
+                                                    {{ $item['featured']['label'] }} <span aria-hidden="true">→</span>
+                                                </a>
+                                            @endif
+                                        </div>
+                                    @endif
                                 </div>
-                                <a href="#mandate" class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-green hover:underline">
-                                    {{ $isFrench ? 'En savoir plus' : 'Learn more' }}
-                                    <span aria-hidden="true">→</span>
-                                </a>
                             </div>
-                        </div>
-                    </div>
-                </details>
-
-                <a class="py-3 text-sm font-semibold text-ink transition hover:text-brand-green" href="#programme">
-                    {{ $isFrench ? 'Programme' : 'Programme' }}
-                </a>
-                <a class="py-3 text-sm font-semibold text-ink transition hover:text-brand-green" href="#monitoring-evaluation">
-                    {{ $isFrench ? 'Suivi-évaluation' : 'Monitoring & Evaluation' }}
-                </a>
-                <a class="py-3 text-sm font-semibold text-ink transition hover:text-brand-green" href="#activities">
-                    {{ $isFrench ? 'Activités' : 'Activities' }}
-                </a>
-                <a class="py-3 text-sm font-semibold text-ink transition hover:text-brand-green" href="#news">
-                    {{ $isFrench ? 'Actualités' : 'News & Media' }}
-                </a>
-                <a class="py-3 text-sm font-semibold text-ink transition hover:text-brand-green" href="#opportunities">
-                    {{ $isFrench ? 'Opportunités' : 'Opportunities' }}
-                </a>
-                <a class="py-3 text-sm font-semibold text-ink transition hover:text-brand-green" href="#contact">
-                    {{ $isFrench ? 'Contact' : 'Contact' }}
-                </a>
+                        </details>
+                    @else
+                        <details class="group relative">
+                            <summary class="{{ $topLink }} flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+                                {{ $item['label'] }}
+                                <svg class="h-3.5 w-3.5 transition group-open:rotate-180" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </summary>
+                            <ul class="absolute left-0 top-full z-50 w-72 space-y-1 border-t-2 border-brand-yellow bg-white p-4 text-sm shadow-xl">
+                                @foreach ($item['children'] as $link)
+                                    <li><a class="block px-2 py-2 text-ink-soft hover:text-brand-green" href="{{ $link['url'] }}">{{ $link['label'] }}</a></li>
+                                @endforeach
+                            </ul>
+                        </details>
+                    @endif
+                @endforeach
             </nav>
 
-            {{-- Mobile navigation --}}
-            <details class="relative xl:hidden">
+            {{-- Mobile and tablet: drawer with accordion sections --}}
+            <details class="xl:hidden">
                 <summary class="flex h-11 w-11 cursor-pointer list-none items-center justify-center border border-border text-ink [&::-webkit-details-marker]:hidden">
-                    <span class="sr-only">{{ $isFrench ? 'Ouvrir le menu' : 'Open navigation menu' }}</span>
-                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-                    </svg>
+                    <span class="sr-only">{{ __('public.open_menu') }}</span>
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                 </summary>
 
-                <nav class="absolute right-0 top-full z-50 mt-5 max-h-[75vh] w-[min(340px,90vw)] overflow-y-auto border-t-2 border-brand-yellow bg-white p-6 shadow-xl" aria-label="{{ $isFrench ? 'Navigation mobile' : 'Mobile navigation' }}">
-                    <ul class="space-y-1 text-sm font-semibold text-ink">
-                        <li><a class="block py-3 hover:text-brand-green" href="#about">{{ $isFrench ? 'À propos' : 'About MCA Cameroon' }}</a></li>
-                        <li><a class="block py-3 hover:text-brand-green" href="#programme">{{ $isFrench ? 'Programme' : 'Programme' }}</a></li>
-                        <li><a class="block py-3 hover:text-brand-green" href="#monitoring-evaluation">{{ $isFrench ? 'Suivi-évaluation' : 'Monitoring & Evaluation' }}</a></li>
-                        <li><a class="block py-3 hover:text-brand-green" href="#activities">{{ $isFrench ? 'Activités' : 'Activities' }}</a></li>
-                        <li><a class="block py-3 hover:text-brand-green" href="#news">{{ $isFrench ? 'Actualités et médias' : 'News & Media' }}</a></li>
-                        <li><a class="block py-3 hover:text-brand-green" href="#opportunities">{{ $isFrench ? 'Opportunités' : 'Opportunities' }}</a></li>
-                        <li><a class="block py-3 hover:text-brand-green" href="#resources">{{ $isFrench ? 'Ressources' : 'Resources' }}</a></li>
-                        <li><a class="block py-3 hover:text-brand-green" href="#contact">{{ $isFrench ? 'Contact' : 'Contact' }}</a></li>
+                <nav class="absolute inset-x-0 top-full z-50 max-h-[80vh] overflow-y-auto border-t-2 border-brand-yellow bg-white px-5 py-4 shadow-xl sm:px-8" aria-label="{{ __('public.main_navigation') }}">
+                    <ul class="divide-y divide-border text-sm font-semibold text-ink">
+                        @foreach ($menu as $item)
+                            <li>
+                                @if ($item['children'] === [])
+                                    <a class="block min-h-11 py-3" href="{{ $item['url'] }}">{{ $item['label'] }}</a>
+                                @else
+                                    <details class="group">
+                                        <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between py-3 [&::-webkit-details-marker]:hidden">
+                                            {{ $item['label'] }}
+                                            <svg class="h-4 w-4 transition group-open:rotate-180" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                        </summary>
+                                        <ul class="space-y-1 pb-3 pl-3 font-normal text-ink-soft">
+                                            @if ($item['url'])
+                                                <li><a class="block min-h-11 py-2 font-semibold text-brand-green" href="{{ $item['url'] }}">{{ $item['label'] }}</a></li>
+                                            @endif
+                                            @foreach ($item['children'] as $child)
+                                                @if ($child['url'])
+                                                    <li><a class="block min-h-11 py-2" href="{{ $child['url'] }}">{{ $child['label'] }}</a></li>
+                                                @endif
+                                                @foreach ($child['children'] as $link)
+                                                    <li><a class="block min-h-11 py-2 pl-3" href="{{ $link['url'] }}">{{ $link['label'] }}</a></li>
+                                                @endforeach
+                                            @endforeach
+                                        </ul>
+                                    </details>
+                                @endif
+                            </li>
+                        @endforeach
                     </ul>
                 </nav>
             </details>

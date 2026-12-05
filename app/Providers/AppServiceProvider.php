@@ -5,7 +5,9 @@ namespace App\Providers;
 use App\Models\Passkey as AppPasskey;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
+use App\Services\Cms\ContentResolver;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Passkeys\Passkeys;
@@ -33,7 +35,10 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureDefaults();
 
-        $this->configureDefaults();
+        // Public views receive their menus, settings and languages from the CMS.
+        View::composer(['layouts.public', 'pages.public.*'], function ($view): void {
+            $view->with('chrome', app(ContentResolver::class)->chrome(app()->getLocale()));
+        });
     }
 
     /**

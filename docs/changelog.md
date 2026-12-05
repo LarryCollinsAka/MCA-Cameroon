@@ -1,9 +1,18 @@
-﻿# MCA Cameroon — Changelog
+# MCA Cameroon — Changelog
 All notable project changes are recorded here, with the newest entries first.
 
 This changelog records implemented and verified changes separately from planned work. A committed technical foundation does not imply that a complete institutional module or production deployment is available.
 
 ## [Unreleased]
+
+## Added (CMS-fed public website, pending review and verification)
+- Added the additive CMS foundation migration (locales, pages, blocks, posts, menus, settings and their translation tables) using UUIDv7 keys.
+- Added the public content service, controllers and routes so every public page, menu, block, news item and footer detail is read from the CMS.
+- Languages are now read from the `locales` table; the locale middleware and root redirect use the active languages.
+- Rebuilt the public layout, header (CMS mega menu and mobile drawer), footer and homepage blocks; removed byte-order marks from view and CSS files.
+- Added English and French interface language files, the idempotent `CmsFoundationSeeder` and feature tests for the publication rules.
+- Removed the duplicate `configureDefaults()` call in `AppServiceProvider`.
+- Documented the design in `docs/technical/cms.md`.
 
 ## Implemented
 - Established Laravel 13 and Livewire 4 application foundations.

@@ -1,4 +1,4 @@
-﻿# MCA Cameroon — Architecture Decision Records
+# MCA Cameroon — Architecture Decision Records
 
 ## 1. Purpose
 
@@ -210,6 +210,16 @@ The User and Passkey models have been configured for UUIDv7 identifiers. The aut
 The development database conversion remains pending.
 
 The project-wide UUID convention is accepted, but implementation across all future application entities remains ongoing.
+
+## ADR-012: CMS-fed Public Website with Per-language Publication
+
+**Status:** Proposed (pending review)
+
+**Decision:** The public website renders only content stored in CMS tables. Each language version of a page, post, block or menu item has its own publication status, and only published versions are shown. There is no fallback to another language. Languages are database records.
+
+**Rationale:** Meets the blueprint rules on database-driven translations (section 16.1), institutional accuracy (section 2.2) and CMS-managed menus (section 16.3).
+
+**Consequences:** Editors need an administrative interface before content can be managed without tinker or seeders. Migrations remain subject to the implementation gate in blueprint section 29.
 
 ## 3. Review and Change Management
 
