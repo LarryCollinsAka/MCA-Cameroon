@@ -4,6 +4,9 @@ namespace Database\Seeders;
 
 use App\Models\Cms\ContentBlock;
 use App\Models\Cms\ContentBlockTranslation;
+use App\Models\Cms\HeroSlide;
+use App\Models\Cms\HeroSlideTranslation;
+use App\Models\Cms\MediaAsset;
 use App\Models\Cms\Menu;
 use App\Models\Cms\MenuItem;
 use App\Models\Cms\MenuItemTranslation;
@@ -25,6 +28,9 @@ use Illuminate\Database\Seeder;
  * placeholder to be replaced and approved by the institution. The hero
  * statement is the proposed wording that still requires approval.
  *
+ * The initial hero slide is created from the original bilingual hero block
+ * translations. Those original translations are preserved for traceability.
+ *
  * Status: see config/cms.php (published locally, draft elsewhere).
  */
 class CmsFoundationSeeder extends Seeder
@@ -37,7 +43,9 @@ class CmsFoundationSeeder extends Seeder
             ?? (app()->environment(['local', 'testing']) ? 'published' : 'draft');
 
         $this->languages();
+
         $pages = $this->pages();
+
         $this->homeBlocks($pages['home']);
         $this->menus($pages);
         $this->settings();
@@ -46,13 +54,21 @@ class CmsFoundationSeeder extends Seeder
     private function languages(): void
     {
         Locale::firstOrCreate(['code' => 'en'], [
-            'name' => 'English', 'native_name' => 'English', 'direction' => 'ltr',
-            'is_active' => true, 'is_default' => true, 'sort_order' => 1,
+            'name' => 'English',
+            'native_name' => 'English',
+            'direction' => 'ltr',
+            'is_active' => true,
+            'is_default' => true,
+            'sort_order' => 1,
         ]);
 
         Locale::firstOrCreate(['code' => 'fr'], [
-            'name' => 'French', 'native_name' => 'Français', 'direction' => 'ltr',
-            'is_active' => true, 'is_default' => false, 'sort_order' => 2,
+            'name' => 'French',
+            'native_name' => 'Français',
+            'direction' => 'ltr',
+            'is_active' => true,
+            'is_default' => false,
+            'sort_order' => 2,
         ]);
     }
 
@@ -88,9 +104,17 @@ class CmsFoundationSeeder extends Seeder
                 'parent_id' => $parent ? $pages[$parent]->id : null,
             ]);
 
-            foreach (['en' => [$slugEn, $titleEn], 'fr' => [$slugFr, $titleFr]] as $locale => [$slug, $title]) {
+            foreach (
+                [
+                    'en' => [$slugEn, $titleEn],
+                    'fr' => [$slugFr, $titleFr],
+                ] as $locale => [$slug, $title]
+            ) {
                 PageTranslation::firstOrCreate(
-                    ['page_id' => $pages[$key]->id, 'locale' => $locale],
+                    [
+                        'page_id' => $pages[$key]->id,
+                        'locale' => $locale,
+                    ],
                     [
                         'status' => $this->status,
                         'slug' => $slug,
@@ -113,61 +137,114 @@ class CmsFoundationSeeder extends Seeder
                     'kicker' => 'Millennium Challenge Account · Cameroon',
                     'title' => 'Strengthening institutions. Advancing development priorities.',
                     'intro' => '[Proposed copy, subject to institutional approval]',
-                    'primary_label' => 'Our mandate', 'primary_url' => '/en/about/mandate',
-                    'secondary_label' => 'The MCA Programme', 'secondary_url' => '/en/programme',
+                    'primary_label' => 'Our mandate',
+                    'primary_url' => '/en/about/mandate',
+                    'secondary_label' => 'The MCA Programme',
+                    'secondary_url' => '/en/programme',
                     'image_placeholder' => '[Photograph of Cameroon, to be supplied]',
                 ],
                 'fr' => [
                     'kicker' => 'Millennium Challenge Account · Cameroun',
                     'title' => 'Renforcer les institutions. Faire progresser les priorités de développement.',
                     'intro' => '[Texte proposé, sous réserve de validation institutionnelle]',
-                    'primary_label' => 'Notre mandat', 'primary_url' => '/fr/a-propos/mandat',
-                    'secondary_label' => 'Le programme MCA', 'secondary_url' => '/fr/programme',
+                    'primary_label' => 'Notre mandat',
+                    'primary_url' => '/fr/a-propos/mandat',
+                    'secondary_label' => 'Le programme MCA',
+                    'secondary_url' => '/fr/programme',
                     'image_placeholder' => '[Photographie du Cameroun, à fournir]',
                 ],
             ]],
             ['home-indicators', 'indicators', [], [
-                'en' => ['title' => 'Key indicators', 'items' => array_fill(0, 4, [
-                    'label' => '[Indicator]', 'value' => '[00]', 'source' => 'Source: [official source]', 'is_placeholder' => true,
-                ])],
-                'fr' => ['title' => 'Indicateurs clés', 'items' => array_fill(0, 4, [
-                    'label' => '[Indicateur]', 'value' => '[00]', 'source' => 'Source : [source officielle]', 'is_placeholder' => true,
-                ])],
+                'en' => [
+                    'title' => 'Key indicators',
+                    'items' => array_fill(0, 4, [
+                        'label' => '[Indicator]',
+                        'value' => '[00]',
+                        'source' => 'Source: [official source]',
+                        'is_placeholder' => true,
+                    ]),
+                ],
+                'fr' => [
+                    'title' => 'Indicateurs clés',
+                    'items' => array_fill(0, 4, [
+                        'label' => '[Indicateur]',
+                        'value' => '[00]',
+                        'source' => 'Source : [source officielle]',
+                        'is_placeholder' => true,
+                    ]),
+                ],
             ]],
             ['home-about', 'about', [], [
                 'en' => [
-                    'kicker' => 'About', 'title' => 'What is MCA Cameroon?',
+                    'kicker' => 'About',
+                    'title' => 'What is MCA Cameroon?',
                     'body' => '[Summary of the institutional mandate and role, to be validated by the appropriate authorities.]',
-                    'link_label' => 'Read the mandate', 'link_url' => '/en/about/mandate',
+                    'link_label' => 'Read the mandate',
+                    'link_url' => '/en/about/mandate',
                     'items' => [
-                        ['title' => 'Eligibility dossier', 'description' => '[Short description to be validated]'],
-                        ['title' => 'Indicator monitoring', 'description' => '[Short description to be validated]'],
-                        ['title' => 'Stakeholder coordination', 'description' => '[Short description to be validated]'],
+                        [
+                            'title' => 'Eligibility dossier',
+                            'description' => '[Short description to be validated]',
+                        ],
+                        [
+                            'title' => 'Indicator monitoring',
+                            'description' => '[Short description to be validated]',
+                        ],
+                        [
+                            'title' => 'Stakeholder coordination',
+                            'description' => '[Short description to be validated]',
+                        ],
                     ],
                 ],
                 'fr' => [
-                    'kicker' => 'À propos', 'title' => 'Qu’est-ce que le MCA Cameroun ?',
+                    'kicker' => 'À propos',
+                    'title' => 'Qu’est-ce que le MCA Cameroun ?',
                     'body' => '[Résumé du mandat et du rôle institutionnel, à valider par les autorités compétentes.]',
-                    'link_label' => 'Lire le mandat', 'link_url' => '/fr/a-propos/mandat',
+                    'link_label' => 'Lire le mandat',
+                    'link_url' => '/fr/a-propos/mandat',
                     'items' => [
-                        ['title' => 'Dossier d’éligibilité', 'description' => '[Brève description à valider]'],
-                        ['title' => 'Suivi des indicateurs', 'description' => '[Brève description à valider]'],
-                        ['title' => 'Coordination des parties prenantes', 'description' => '[Brève description à valider]'],
+                        [
+                            'title' => 'Dossier d’éligibilité',
+                            'description' => '[Brève description à valider]',
+                        ],
+                        [
+                            'title' => 'Suivi des indicateurs',
+                            'description' => '[Brève description à valider]',
+                        ],
+                        [
+                            'title' => 'Coordination des parties prenantes',
+                            'description' => '[Brève description à valider]',
+                        ],
                     ],
                 ],
             ]],
             ['home-news', 'news_panel', ['limit' => 3], [
-                'en' => ['title' => 'News & Activities', 'view_all_label' => 'All news and media'],
-                'fr' => ['title' => 'Actualités et activités', 'view_all_label' => 'Toutes les actualités'],
+                'en' => [
+                    'title' => 'News & Activities',
+                    'view_all_label' => 'All news and media',
+                ],
+                'fr' => [
+                    'title' => 'Actualités et activités',
+                    'view_all_label' => 'Toutes les actualités',
+                ],
             ]],
         ];
 
         foreach ($blocks as $order => [$key, $type, $settings, $translations]) {
-            $block = ContentBlock::firstOrCreate(['key' => $key], ['type' => $type, 'settings' => $settings]);
+            $block = ContentBlock::firstOrCreate(
+                ['key' => $key],
+                [
+                    'type' => $type,
+                    'settings' => $settings,
+                ],
+            );
 
             foreach ($translations as $locale => $content) {
                 ContentBlockTranslation::firstOrCreate(
-                    ['content_block_id' => $block->id, 'locale' => $locale],
+                    [
+                        'content_block_id' => $block->id,
+                        'locale' => $locale,
+                    ],
                     [
                         'status' => $this->status,
                         'content' => $content,
@@ -176,39 +253,227 @@ class CmsFoundationSeeder extends Seeder
                 );
             }
 
+            // Backfill the original hero content into its first slide.
+            // Existing slides and their editorial changes are never overwritten.
+            if ($key === 'home-hero') {
+                $this->syncInitialHeroSlide($block);
+            }
+
             if (! $home->blocks()->where('content_blocks.id', $block->id)->exists()) {
                 $home->blocks()->attach($block->id, ['sort_order' => $order]);
             }
         }
     }
 
+    /**
+     * Create the initial hero slide from the original bilingual hero block.
+     *
+     * This is an idempotent backfill:
+     * - Existing slides are never overwritten.
+     * - Existing parent translations are never deleted or modified.
+     * - English and French content retain their original workflow metadata.
+     * - A legacy image is retained only if it references a valid image asset.
+     */
+    private function syncInitialHeroSlide(ContentBlock $block): void
+    {
+        if ($block->heroSlides()->exists()) {
+            return;
+        }
+
+        // Retain an existing image selection when it points to a valid image.
+        $legacyMediaId = data_get($block->settings, 'image_media_id');
+
+        $mediaId = null;
+
+        if ($legacyMediaId) {
+            $validMedia = MediaAsset::query()
+                ->whereKey($legacyMediaId)
+                ->where('kind', 'image')
+                ->exists();
+
+            if ($validMedia) {
+                $mediaId = $legacyMediaId;
+            }
+        }
+
+        $slide = HeroSlide::query()->create([
+            'content_block_id' => $block->id,
+            'media_asset_id' => $mediaId,
+            'sort_order' => 0,
+            'is_active' => true,
+        ]);
+
+        $legacyTranslations = ContentBlockTranslation::query()
+            ->where('content_block_id', $block->id)
+            ->get();
+
+        foreach ($legacyTranslations as $legacy) {
+            HeroSlideTranslation::query()->create([
+                'hero_slide_id' => $slide->id,
+                'locale' => $legacy->locale,
+                'status' => $legacy->status,
+                'content' => $legacy->content,
+                'published_at' => $legacy->published_at,
+                'approved_by' => $legacy->approved_by,
+                'approved_at' => $legacy->approved_at,
+            ]);
+        }
+    }
+
     /** @param array<string, Page> $pages */
     private function menus(array $pages): void
     {
-        $primary = Menu::firstOrCreate(['key' => 'primary'], ['name' => 'Primary navigation']);
+        $primary = Menu::firstOrCreate(
+            ['key' => 'primary'],
+            ['name' => 'Primary navigation'],
+        );
 
         if (! $primary->items()->exists()) {
-            $about = $this->item($primary, null, 1, 'page', $pages['about'], 'columns_featured', ['About', 'À propos'], [
-                'featured_title' => ['Understanding the role of MCA Cameroon', 'Comprendre le rôle du MCA Cameroun'],
-                'featured_text' => ['Explore the mandate, institutional framework and available resources.', 'Découvrez le mandat, le cadre institutionnel et les ressources disponibles.'],
-                'featured_label' => ['Learn more', 'En savoir plus'],
-            ]);
+            $about = $this->item(
+                $primary,
+                null,
+                1,
+                'page',
+                $pages['about'],
+                'columns_featured',
+                ['About', 'À propos'],
+                [
+                    'featured_title' => [
+                        'Understanding the role of MCA Cameroon',
+                        'Comprendre le rôle du MCA Cameroun',
+                    ],
+                    'featured_text' => [
+                        'Explore the mandate, institutional framework and available resources.',
+                        'Découvrez le mandat, le cadre institutionnel et les ressources disponibles.',
+                    ],
+                    'featured_label' => [
+                        'Learn more',
+                        'En savoir plus',
+                    ],
+                ],
+            );
 
-            $col1 = $this->item($primary, $about, 1, 'none', null, null, ['MCA Cameroon', 'MCA Cameroun']);
-            $this->item($primary, $col1, 1, 'page', $pages['mandate'], null, ['Mandate and mission', 'Mandat et missions']);
+            $col1 = $this->item(
+                $primary,
+                $about,
+                1,
+                'none',
+                null,
+                null,
+                ['MCA Cameroon', 'MCA Cameroun'],
+            );
 
-            $col2 = $this->item($primary, $about, 2, 'none', null, null, ['Governance', 'Gouvernance']);
-            $this->item($primary, $col2, 1, 'page', $pages['governance'], null, ['Governance framework', 'Cadre de gouvernance']);
+            $this->item(
+                $primary,
+                $col1,
+                1,
+                'page',
+                $pages['mandate'],
+                null,
+                ['Mandate and mission', 'Mandat et missions'],
+            );
 
-            $col3 = $this->item($primary, $about, 3, 'none', null, null, ['Key documents', 'Documents clés']);
-            $this->item($primary, $col3, 1, 'page', $pages['resources'], null, ['Publications', 'Publications']);
+            $col2 = $this->item(
+                $primary,
+                $about,
+                2,
+                'none',
+                null,
+                null,
+                ['Governance', 'Gouvernance'],
+            );
 
-            $this->item($primary, null, 2, 'page', $pages['programme'], null, ['Programme', 'Programme']);
-            $this->item($primary, null, 3, 'page', $pages['monitoring'], null, ['Monitoring & Evaluation', 'Suivi-évaluation']);
-            $this->item($primary, null, 4, 'page', $pages['activities'], null, ['Activities', 'Activités']);
-            $this->item($primary, null, 5, 'route', null, null, ['News & Media', 'Actualités et médias'], [], 'public.news.index');
-            $this->item($primary, null, 6, 'page', $pages['resources'], null, ['Resources', 'Ressources']);
-            $this->item($primary, null, 7, 'page', $pages['contact'], null, ['Contact', 'Contact']);
+            $this->item(
+                $primary,
+                $col2,
+                1,
+                'page',
+                $pages['governance'],
+                null,
+                ['Governance framework', 'Cadre de gouvernance'],
+            );
+
+            $col3 = $this->item(
+                $primary,
+                $about,
+                3,
+                'none',
+                null,
+                null,
+                ['Key documents', 'Documents clés'],
+            );
+
+            $this->item(
+                $primary,
+                $col3,
+                1,
+                'page',
+                $pages['resources'],
+                null,
+                ['Publications', 'Publications'],
+            );
+
+            $this->item(
+                $primary,
+                null,
+                2,
+                'page',
+                $pages['programme'],
+                null,
+                ['Programme', 'Programme'],
+            );
+
+            $this->item(
+                $primary,
+                null,
+                3,
+                'page',
+                $pages['monitoring'],
+                null,
+                ['Monitoring & Evaluation', 'Suivi-évaluation'],
+            );
+
+            $this->item(
+                $primary,
+                null,
+                4,
+                'page',
+                $pages['activities'],
+                null,
+                ['Activities', 'Activités'],
+            );
+
+            $this->item(
+                $primary,
+                null,
+                5,
+                'route',
+                null,
+                null,
+                ['News & Media', 'Actualités et médias'],
+                [],
+                'public.news.index',
+            );
+
+            $this->item(
+                $primary,
+                null,
+                6,
+                'page',
+                $pages['resources'],
+                null,
+                ['Resources', 'Ressources'],
+            );
+
+            $this->item(
+                $primary,
+                null,
+                7,
+                'page',
+                $pages['contact'],
+                null,
+                ['Contact', 'Contact'],
+            );
         }
 
         // The Opportunities / procurement entry is intentionally NOT created:
@@ -235,20 +500,31 @@ class CmsFoundationSeeder extends Seeder
     /** @param array<int, array{0: string, 1: array{0: string, 1: string}}> $entries */
     private function simpleMenu(string $key, string $name, array $entries, array $pages): void
     {
-        $menu = Menu::firstOrCreate(['key' => $key], ['name' => $name]);
+        $menu = Menu::firstOrCreate(
+            ['key' => $key],
+            ['name' => $name],
+        );
 
         if ($menu->items()->exists()) {
             return;
         }
 
         foreach ($entries as $order => [$pageKey, $labels]) {
-            $this->item($menu, null, $order + 1, 'page', $pages[$pageKey], null, $labels);
+            $this->item(
+                $menu,
+                null,
+                $order + 1,
+                'page',
+                $pages[$pageKey],
+                null,
+                $labels,
+            );
         }
     }
 
     /**
-     * @param  array{0: string, 1: string}  $labels  [English, French]
-     * @param  array<string, array{0: string, 1: string}>  $extra
+     * @param array{0: string, 1: string} $labels [English, French]
+     * @param array<string, array{0: string, 1: string}> $extra
      */
     private function item(
         Menu $menu,
@@ -288,29 +564,69 @@ class CmsFoundationSeeder extends Seeder
 
     private function settings(): void
     {
-        $plain = ['site.name' => 'MCA Cameroon'];
+        $plain = [
+            'site.name' => 'MCA Cameroon',
+
+            // Off until a reporting link is supplied in the CMS.
+            'fraud.enabled' => false,
+
+            // Reserved slot for the compact timeline; off until needed.
+            'timeline.enabled' => false,
+        ];
 
         foreach ($plain as $key => $value) {
-            SiteSetting::firstOrCreate(['key' => $key], ['is_translatable' => false, 'value' => $value]);
+            SiteSetting::firstOrCreate(
+                ['key' => $key],
+                [
+                    'is_translatable' => false,
+                    'value' => $value,
+                ],
+            );
         }
 
         $translatable = [
-            'site.tagline' => ['Steering Committee', 'Comité de pilotage'],
+            'site.tagline' => [
+                'Steering Committee',
+                'Comité de pilotage',
+            ],
             'site.description' => [
                 'MCA Cameroon institutional website. Information, news and resources.',
                 'Site institutionnel du MCA Cameroun. Informations, actualités et ressources.',
             ],
-            'contact.address' => ['[Institutional address to be confirmed]', '[Adresse institutionnelle à confirmer]'],
-            'contact.email' => ['[Email]', '[Adresse e-mail]'],
-            'contact.phone' => ['[Phone]', '[Téléphone]'],
+            'contact.address' => [
+                '[Institutional address to be confirmed]',
+                '[Adresse institutionnelle à confirmer]',
+            ],
+            'contact.email' => [
+                '[Email]',
+                '[Adresse e-mail]',
+            ],
+            'contact.phone' => [
+                '[Phone]',
+                '[Téléphone]',
+            ],
+            'fraud.label' => [
+                'Report fraud',
+                'Signaler une fraude',
+            ],
+            'timeline.label' => [
+                '[Next milestone]',
+                '[Prochaine étape]',
+            ],
         ];
 
         foreach ($translatable as $key => [$en, $fr]) {
-            $setting = SiteSetting::firstOrCreate(['key' => $key], ['is_translatable' => true]);
+            $setting = SiteSetting::firstOrCreate(
+                ['key' => $key],
+                ['is_translatable' => true],
+            );
 
             foreach (['en' => $en, 'fr' => $fr] as $locale => $value) {
                 SiteSettingTranslation::firstOrCreate(
-                    ['site_setting_id' => $setting->id, 'locale' => $locale],
+                    [
+                        'site_setting_id' => $setting->id,
+                        'locale' => $locale,
+                    ],
                     ['value' => $value],
                 );
             }

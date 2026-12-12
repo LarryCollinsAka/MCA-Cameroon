@@ -23,8 +23,8 @@ class Page extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => ContentResolver::forgetMenus());
-        static::deleted(fn () => ContentResolver::forgetMenus());
+        static::saved(fn() => ContentResolver::forgetMenus());
+        static::deleted(fn() => ContentResolver::forgetMenus());
     }
 
     public function translations(): HasMany
@@ -37,11 +37,17 @@ class Page extends Model
         return $this->belongsTo(self::class, 'parent_id');
     }
 
-    /** Reusable content blocks placed on this page, in display order. */
+    /**
+     * Reusable content blocks placed on this page, in display order.
+     *
+     * Use the custom pivot model so UUIDv7 identifiers are generated
+     * whenever assignments are created through attach(), sync(), or save().
+     */
     public function blocks(): BelongsToMany
     {
         return $this->belongsToMany(ContentBlock::class, 'page_block_assignments')
-            ->withPivot('sort_order')
+            ->using(PageBlockAssignment::class)
+            ->withPivot('id', 'sort_order')
             ->withTimestamps()
             ->orderByPivot('sort_order');
     }

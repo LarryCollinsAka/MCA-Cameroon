@@ -7,22 +7,22 @@ export default defineConfig({
     plugins: lazyPlugins(() => [
         laravel({
             input: [
-                'resources/css/app.css',
-                'resources/js/app.js',
-                'resources/css/public.css',
-                'resources/js/passkeys.js',
+                "resources/css/app.css",
+                "resources/js/app.js",
+                "resources/css/public.css",
+                "resources/js/public.js",
+                "resources/js/passkeys.js",
             ],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
+                bunny("Instrument Sans", {
                     weights: [400, 500, 600],
                 }),
-                bunny('Manrope', {
+                bunny("Manrope", {
                     weights: [400, 500, 600, 700, 800],
                 }),
-                bunny('Inter', {
-                    weights: [400, 500, 600, 700,
-                    ],
+                bunny("Inter", {
+                    weights: [400, 500, 600, 700],
                 }),
             ],
         }),
@@ -32,12 +32,12 @@ export default defineConfig({
         cors: true,
         watch: {
             ignored: [
-                '**/.agents/**',
-                '**/.claude/**',
-                '**/.cursor/**',
-                '**/.junie/**',
-                '**/storage/framework/views/**',
-                '**/vendor/**',
+                "**/.agents/**",
+                "**/.claude/**",
+                "**/.cursor/**",
+                "**/.junie/**",
+                "**/storage/framework/views/**",
+                "**/vendor/**",
             ],
         },
     },

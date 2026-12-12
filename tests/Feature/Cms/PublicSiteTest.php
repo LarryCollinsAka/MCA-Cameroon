@@ -148,4 +148,36 @@ class PublicSiteTest extends TestCase
 
         $this->assertSame($before, Page::count());
     }
+
+    public function test_language_links_use_the_full_language_names(): void
+    {
+        $this->get('/en')->assertOk()->assertSee('Français')->assertSee('English');
+        $this->get('/fr')->assertOk()->assertSee('Français')->assertSee('English');
+    }
+
+    public function test_sitemap_lists_only_pages_published_in_the_language(): void
+    {
+        PageTranslation::query()
+            ->where('locale', 'fr')
+            ->whereHas('page', fn ($q) => $q->where('key', 'governance'))
+            ->update(['status' => 'draft']);
+
+        $this->get('/en/sitemap')->assertOk()->assertSee('Governance framework');
+        $this->get('/fr/sitemap')->assertOk()->assertDontSee('Cadre de gouvernance')->assertSee('Mandat et missions');
+    }
+
+    public function test_top_bar_contacts_come_from_the_settings(): void
+    {
+        $this->get('/en')->assertOk()->assertSee('[Phone]')->assertSee('[Email]');
+    }
+
+    protected function tearDown(): void
+{
+    // Diagnostic only: compare output-buffer levels around Laravel teardown.
+    fwrite(STDERR, "\nOB level before parent teardown: ".ob_get_level()."\n");
+
+    parent::tearDown();
+
+    fwrite(STDERR, "OB level after parent teardown: ".ob_get_level()."\n");
+}
 }

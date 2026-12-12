@@ -54,16 +54,15 @@
     <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/15 px-5 py-4 text-xs text-white/75 lg:px-8">
         <span>&copy; {{ date('Y') }} {{ $settings['site.name'] ?? config('app.name') }}</span>
 
-        @if ($legal !== [])
-            <nav aria-label="{{ __('public.legal_navigation') }}">
-                <ul class="flex flex-wrap gap-x-4 gap-y-1">
-                    @foreach ($legal as $item)
-                        @if ($item['url'])
-                            <li><a href="{{ $item['url'] }}" class="underline underline-offset-2 hover:text-brand-yellow">{{ $item['label'] }}</a></li>
-                        @endif
-                    @endforeach
-                </ul>
-            </nav>
-        @endif
+        <nav aria-label="{{ __('public.legal_navigation') }}">
+            <ul class="flex flex-wrap gap-x-4 gap-y-1">
+                @foreach ($legal as $item)
+                    @if ($item['url'])
+                        <li><a href="{{ $item['url'] }}" class="underline underline-offset-2 hover:text-brand-yellow">{{ $item['label'] }}</a></li>
+                    @endif
+                @endforeach
+                <li><a href="{{ route('public.sitemap', ['locale' => app()->getLocale()]) }}" class="underline underline-offset-2 hover:text-brand-yellow">{{ __('public.sitemap') }}</a></li>
+            </ul>
+        </nav>
     </div>
 </footer>

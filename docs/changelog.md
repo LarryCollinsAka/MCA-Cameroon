@@ -12,6 +12,12 @@ This changelog records implemented and verified changes separately from planned 
 - Rebuilt the public layout, header (CMS mega menu and mobile drawer), footer and homepage blocks; removed byte-order marks from view and CSS files.
 - Added English and French interface language files, the idempotent `CmsFoundationSeeder` and feature tests for the publication rules.
 - Removed the duplicate `configureDefaults()` call in `AppServiceProvider`.
+- Aligned the public site with ANTIC's 2009 architecture presentation: full language names in the switcher, State-symbol slot in the header, site map page and footer link.
+- Rebuilt the public header: top bar (contacts, timeline slot, language switch, Report fraud button) and a menu bar with the MCA Cameroon logo left, centred menu and MCC logo right.
+- Added the first administration screen, Site settings, behind the explicit `cms.settings.manage` permission, with a Super Administrator role seeder and the `cms:make-super-admin` command.
+- Rebuilt the header: top bar unchanged, logo band on artwork (MCA Cameroon, MCC, coat of arms) and a centred menu bar.
+- Added the Pages screen with a page builder (nine components), the Posts screen and the Media library (images, documents, video, audio), with per-language publication status and the `cms.content.publish` approver permission.
+- Added the media migration, media storage rules, and public rendering of post attachments, FAQ, document lists and video/audio.
 - Documented the design in `docs/technical/cms.md`.
 
 ## Implemented

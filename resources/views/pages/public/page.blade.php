@@ -4,6 +4,7 @@
 @section('description', $translation->meta_description ?: $translation->summary)
 
 @section('content')
+    @if ($page->template !== 'landing')
     <div class="mx-auto max-w-7xl px-5 pt-8 lg:px-8">
         <nav aria-label="{{ __('public.breadcrumb') }}" class="text-sm text-ink-soft">
             <a class="hover:text-brand-green" href="{{ route('public.home', ['locale' => $locale]) }}">{{ __('public.home') }}</a>
@@ -25,6 +26,7 @@
             @endif
         </article>
     </div>
+    @endif
 
     @include('partials.public.blocks')
 @endsection

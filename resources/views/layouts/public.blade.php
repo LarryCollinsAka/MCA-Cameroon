@@ -14,6 +14,7 @@
     @endforeach
 
     @vite('resources/css/public.css')
+    @vite('resources/js/public.js')
 
     @stack('styles')
 </head>

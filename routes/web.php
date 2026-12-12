@@ -47,6 +47,8 @@ Route::prefix('{locale}')
         Route::get('blog', [PublicSiteController::class, 'blogIndex'])->name('public.blog.index');
         Route::get('blog/{slug}', [PublicSiteController::class, 'blogShow'])->name('public.blog.show');
 
+        Route::get('sitemap', [PublicSiteController::class, 'sitemap'])->name('public.sitemap');
+
         // Slugs may be nested, e.g. about/governance.
         Route::get('{path}', [PublicSiteController::class, 'page'])
             ->where('path', '.+')
@@ -64,6 +66,64 @@ Route::prefix('{locale}')
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+});
+
+/*
+|--------------------------------------------------------------------------
+| CMS administration
+|--------------------------------------------------------------------------
+|
+| Each screen is protected by an explicit permission (default deny).
+|
+*/
+
+Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
+    Route::livewire('settings', 'pages::admin.settings')
+        ->middleware('can:cms.settings.manage')
+        ->name('admin.settings');
+
+    Route::middleware('can:cms.pages.manage')->group(function () {
+        Route::livewire('pages', 'pages::admin.pages.index')->name('admin.pages.index');
+        Route::livewire('pages/create', 'pages::admin.pages.edit')->name('admin.pages.create');
+        Route::livewire('pages/{pageId}/edit', 'pages::admin.pages.edit')->name('admin.pages.edit');
+    });
+
+    Route::middleware('can:cms.posts.manage')->group(function () {
+        Route::livewire('posts', 'pages::admin.posts.index')->name('admin.posts.index');
+        Route::livewire('posts/create', 'pages::admin.posts.edit')->name('admin.posts.create');
+        Route::livewire('posts/{postId}/edit', 'pages::admin.posts.edit')->name('admin.posts.edit');
+    });
+
+    Route::livewire('media', 'pages::admin.media.index')
+        ->middleware('can:cms.media.manage')
+        ->name('admin.media.index');
+
+    Route::middleware('can:cms.menus.manage')->group(function () {
+        Route::livewire('menus', 'pages::admin.menus.index')
+            ->name('admin.menus.index');
+
+        Route::livewire('menus/{menuId}', 'pages::admin.menus.edit')
+            ->name('admin.menus.edit');
+    });
+
+    Route::livewire('languages', 'pages::admin.languages.index')
+        ->middleware('can:cms.languages.manage')
+        ->name('admin.languages.index');
+
+    Route::middleware('can:cms.users.manage')->group(function () {
+        Route::livewire('users', 'pages::admin.users.index')
+            ->name('admin.users.index');
+
+        Route::livewire('users/create', 'pages::admin.users.edit')
+            ->name('admin.users.create');
+
+        Route::livewire('users/{userId}', 'pages::admin.users.edit')
+            ->name('admin.users.edit');
+    });
+
+    Route::livewire('roles', 'pages::admin.roles.index')
+        ->middleware('can:cms.roles.manage')
+        ->name('admin.roles.index');
 });
 
 require __DIR__.'/settings.php';

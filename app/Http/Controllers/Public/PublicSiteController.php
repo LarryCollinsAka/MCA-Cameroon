@@ -49,6 +49,17 @@ class PublicSiteController extends Controller
         return view('pages.public.page', $this->pageData($translation->page, $translation, $locale));
     }
 
+    public function sitemap(string $locale): View
+    {
+        return view('pages.public.sitemap', [
+            'locale' => $locale,
+            'pages' => $this->content->publishedPages($locale),
+            'alternates' => collect(Locales::codes())
+                ->mapWithKeys(fn (string $code) => [$code => route('public.sitemap', ['locale' => $code])])
+                ->all(),
+        ]);
+    }
+
     public function newsIndex(Request $request, string $locale): View
     {
         return $this->postIndex($request, $locale, 'news', ContentResolver::NEWS_TYPES);
@@ -82,7 +93,7 @@ class PublicSiteController extends Controller
             'types' => $types,
             'posts' => $this->content->paginatePosts($locale, $activeTypes),
             'alternates' => collect(Locales::codes())
-                ->mapWithKeys(fn(string $code) => [$code => route("public.{$section}.index", ['locale' => $code])])
+                ->mapWithKeys(fn (string $code) => [$code => route("public.{$section}.index", ['locale' => $code])])
                 ->all(),
         ]);
     }

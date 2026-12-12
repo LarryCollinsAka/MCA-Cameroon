@@ -5,12 +5,14 @@
     $routeName = $post->type === 'blog' ? 'public.blog.show' : 'public.news.show';
     $url = route($routeName, ['locale' => $locale, 'slug' => $translation->slug]);
     $date = $translation->published_at?->locale($locale)->isoFormat('LL');
+    $coverUrl = $post->cover?->url() ?? ($post->cover_image_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($post->cover_image_path) : null);
+    $coverAlt = $translation->cover_alt ?: ($post->cover?->altFor($locale) ?? '');
 @endphp
 
 <article class="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-white">
-    @if ($post->cover_image_path)
-        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($post->cover_image_path) }}"
-             alt="{{ $translation->cover_alt ?? '' }}"
+    @if ($coverUrl)
+        <img src="{{ $coverUrl }}"
+             alt="{{ $coverAlt }}"
              class="{{ $featured ? 'aspect-[16/7]' : 'aspect-[16/9]' }} w-full object-cover" loading="lazy">
     @else
         <div class="{{ $featured ? 'aspect-[16/7]' : 'aspect-[16/9]' }} w-full bg-[#E5E1D4]" aria-hidden="true"></div>

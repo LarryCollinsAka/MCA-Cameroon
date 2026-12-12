@@ -13,7 +13,7 @@ class MenuItem extends Model
     use HasUuids;
 
     /** Named routes a menu item may point to. */
-    public const ALLOWED_ROUTES = ['public.home', 'public.news.index', 'public.blog.index'];
+    public const ALLOWED_ROUTES = ['public.home', 'public.news.index', 'public.blog.index', 'public.sitemap'];
 
     protected $fillable = [
         'menu_id', 'parent_id', 'sort_order', 'link_type', 'page_id', 'route_name', 'url',

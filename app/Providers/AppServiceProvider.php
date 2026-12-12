@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Listeners\ActivatePendingAccount;
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Support\Facades\Event;
 use App\Models\Passkey as AppPasskey;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -39,6 +42,8 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['layouts.public', 'pages.public.*'], function ($view): void {
             $view->with('chrome', app(ContentResolver::class)->chrome(app()->getLocale()));
         });
+
+        Event::listen(PasswordReset::class, ActivatePendingAccount::class);
     }
 
     /**

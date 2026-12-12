@@ -4,7 +4,11 @@
 @section('description', $translation->meta_description ?: $translation->summary)
 
 @section('content')
-    @php $date = $translation->published_at?->locale($locale)->isoFormat('LL'); @endphp
+    @php
+        $date = $translation->published_at?->locale($locale)->isoFormat('LL');
+        $coverUrl = $post->cover?->url() ?? ($post->cover_image_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($post->cover_image_path) : null);
+        $coverAlt = $translation->cover_alt ?: ($post->cover?->altFor($locale) ?? '');
+    @endphp
 
     <div class="mx-auto max-w-7xl px-5 pt-8 lg:px-8">
         <nav aria-label="{{ __('public.breadcrumb') }}" class="text-sm text-ink-soft">
@@ -32,14 +36,50 @@
                 <p class="mt-4 text-lg leading-relaxed text-ink-soft">{{ $translation->summary }}</p>
             @endif
 
-            @if ($post->cover_image_path)
-                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($post->cover_image_path) }}"
-                     alt="{{ $translation->cover_alt ?? '' }}" class="mt-6 w-full rounded-lg object-cover">
+            @if ($coverUrl)
+                <img src="{{ $coverUrl }}" alt="{{ $coverAlt }}" class="mt-6 w-full rounded-lg object-cover">
             @endif
 
             <div class="cms-prose mt-6">
                 {!! \Illuminate\Support\Str::markdown($translation->body ?? '', ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
             </div>
+
+            @if ($post->media->isNotEmpty())
+                <section class="mt-10" aria-labelledby="attachments-title">
+                    <h2 id="attachments-title" class="font-heading text-xl font-bold text-ink">{{ __('public.attachments') }}</h2>
+
+                    <div class="mt-4 space-y-4">
+                        @foreach ($post->media as $asset)
+                            @if ($asset->kind === 'video')
+                                <figure>
+                                    <video controls preload="metadata" class="w-full rounded-lg bg-black" src="{{ $asset->url() }}"></video>
+                                    <figcaption class="mt-2 text-sm text-ink-soft">{{ $asset->titleFor($locale) }}</figcaption>
+                                </figure>
+                            @elseif ($asset->kind === 'audio')
+                                <figure>
+                                    <figcaption class="mb-2 text-sm font-semibold text-ink">{{ $asset->titleFor($locale) }}</figcaption>
+                                    <audio controls preload="metadata" class="w-full" src="{{ $asset->url() }}"></audio>
+                                </figure>
+                            @elseif ($asset->kind === 'image')
+                                <figure>
+                                    <img src="{{ $asset->url() }}" alt="{{ $asset->altFor($locale) }}" class="w-full rounded-lg object-cover" loading="lazy">
+                                    @if ($asset->translation($locale)?->caption)
+                                        <figcaption class="mt-2 text-sm text-ink-soft">{{ $asset->translation($locale)->caption }}</figcaption>
+                                    @endif
+                                </figure>
+                            @else
+                                <div class="flex items-center justify-between gap-4 rounded-lg border border-border bg-white p-4">
+                                    <div class="min-w-0">
+                                        <p class="truncate font-semibold text-ink">{{ $asset->titleFor($locale) }}</p>
+                                        <p class="text-xs uppercase text-ink-soft">{{ $asset->extension }} · {{ $asset->humanSize() }}</p>
+                                    </div>
+                                    <a href="{{ $asset->url() }}" download class="inline-flex min-h-11 shrink-0 items-center rounded-md bg-brand-yellow px-4 py-2 text-sm font-bold text-ink hover:bg-[#e8bd0b]">{{ __('public.download') }}</a>
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                </section>
+            @endif
 
             <p class="mt-8">
                 <a class="inline-flex min-h-11 items-center text-sm font-semibold text-brand-green underline underline-offset-4"

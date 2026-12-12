@@ -16,6 +16,62 @@
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>
+
+                @canany(['cms.pages.manage', 'cms.posts.manage', 'cms.media.manage', 'cms.menus.manage', 'cms.settings.manage', 'cms.languages.manage'])
+                    <flux:sidebar.group :heading="__('Website')" class="grid">
+                        @can('cms.pages.manage')
+                            <flux:sidebar.item icon="document-text" :href="route('admin.pages.index')" :current="request()->routeIs('admin.pages.*')" wire:navigate>
+                                {{ __('Pages') }}
+                            </flux:sidebar.item>
+                        @endcan
+
+                        @can('cms.posts.manage')
+                            <flux:sidebar.item icon="newspaper" :href="route('admin.posts.index')" :current="request()->routeIs('admin.posts.*')" wire:navigate>
+                                {{ __('Posts') }}
+                            </flux:sidebar.item>
+                        @endcan
+
+                        @can('cms.media.manage')
+                            <flux:sidebar.item icon="photo" :href="route('admin.media.index')" :current="request()->routeIs('admin.media.*')" wire:navigate>
+                                {{ __('Media') }}
+                            </flux:sidebar.item>
+                        @endcan
+
+                        @can('cms.menus.manage')
+                            <flux:sidebar.item icon="bars-3" :href="route('admin.menus.index')" :current="request()->routeIs('admin.menus.*')" wire:navigate>
+                                {{ __('Menus') }}
+                            </flux:sidebar.item>
+                        @endcan
+
+                        @can('cms.languages.manage')
+                            <flux:sidebar.item icon="language" :href="route('admin.languages.index')" :current="request()->routeIs('admin.languages.*')" wire:navigate>
+                                {{ __('Languages') }}
+                            </flux:sidebar.item>
+                        @endcan
+
+                        @can('cms.settings.manage')
+                            <flux:sidebar.item icon="cog" :href="route('admin.settings')" :current="request()->routeIs('admin.settings')" wire:navigate>
+                                {{ __('Site settings') }}
+                            </flux:sidebar.item>
+                        @endcan
+                    </flux:sidebar.group>
+                @endcanany
+
+                @canany(['cms.users.manage', 'cms.roles.manage'])
+                    <flux:sidebar.group :heading="__('Access')" class="grid">
+                        @can('cms.users.manage')
+                            <flux:sidebar.item icon="users" :href="route('admin.users.index')" :current="request()->routeIs('admin.users.*')" wire:navigate>
+                                {{ __('Users') }}
+                            </flux:sidebar.item>
+                        @endcan
+
+                        @can('cms.roles.manage')
+                            <flux:sidebar.item icon="shield-check" :href="route('admin.roles.index')" :current="request()->routeIs('admin.roles.*')" wire:navigate>
+                                {{ __('Roles') }}
+                            </flux:sidebar.item>
+                        @endcan
+                    </flux:sidebar.group>
+                @endcanany
             </flux:sidebar.nav>
 
             <flux:spacer />

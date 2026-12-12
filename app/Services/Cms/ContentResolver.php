@@ -3,6 +3,7 @@
 namespace App\Services\Cms;
 
 use App\Models\Cms\ContentBlock;
+use App\Models\Cms\MediaAsset;
 use App\Models\Cms\Menu;
 use App\Models\Cms\MenuItem;
 use App\Models\Cms\Page;
@@ -73,7 +74,7 @@ class ContentResolver
     {
         return PageTranslation::query()
             ->published($locale)
-            ->whereHas('page', fn ($q) => $q->where('key', $key)->where('is_active', true))
+            ->whereHas('page', fn($q) => $q->where('key', $key)->where('is_active', true))
             ->with('page')
             ->first();
     }
@@ -83,28 +84,80 @@ class ContentResolver
         return PageTranslation::query()
             ->published($locale)
             ->where('slug', $slug)
-            ->whereHas('page', fn ($q) => $q->where('is_active', true))
+            ->whereHas('page', fn($q) => $q->where('is_active', true))
             ->with('page')
             ->first();
     }
 
+
     /**
      * Published blocks of a page in this language, in display order.
      *
-     * Dynamic blocks (such as the news panel) also carry their live records in "data".
+     * Blocks also carry the files and live records they need in "data"
+     * (assets, posts and hero slides).
      *
      * @return Collection<int, array{id: string, type: string, settings: array<string, mixed>, content: array<string, mixed>, data: array<string, mixed>}>
      */
     public function blocksFor(Page $page, string $locale): Collection
     {
-        return $page->blocks()
+        $blocks = $page->blocks()
             ->where('content_blocks.is_active', true)
-            ->with(['translations' => fn ($q) => $q->published($locale)])
-            ->get()
-            ->map(function (ContentBlock $block) use ($locale): ?array {
+            ->with([
+                'translations' => fn($q) => $q->published($locale),
+                'heroSlides' => fn($q) => $q
+                    ->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('created_at'),
+                'heroSlides.translations' => fn($q) => $q->published($locale),
+            ])
+            ->get();
+
+        // Collect all referenced media UUIDs before resolving assets in one query.
+        $ids = [];
+
+        foreach ($blocks as $block) {
+            $content = $block->translations->first()?->content ?? [];
+
+            $ids[] = ($block->settings ?? [])['image_media_id'] ?? null;
+            $ids[] = $content['media_id'] ?? null;
+            $ids = array_merge($ids, (array) ($content['media_ids'] ?? []));
+
+            // Hero slide images are resolved through the same shared asset collection.
+            foreach ($block->heroSlides as $slide) {
+                $ids[] = $slide->media_asset_id;
+            }
+        }
+
+        $assets = $this->assets($ids);
+
+        return $blocks
+            ->map(function (ContentBlock $block) use ($locale, $assets): ?array {
                 $translation = $block->translations->first();
 
-                if ($translation === null) {
+                // Only slides with a published translation in the requested
+                // locale are eligible for display. No language fallback.
+                $slides = $block->type === 'hero'
+                    ? $block->heroSlides
+                    ->filter(fn($slide) => $slide->translations->isNotEmpty())
+                    ->map(function ($slide) use ($assets): array {
+                        return [
+                            'id' => $slide->id,
+                            'content' => $slide->translations->first()->content ?? [],
+                            'media' => $assets->get($slide->media_asset_id),
+                            'image_credit' => $slide->image_credit,
+                            'source_url' => $slide->source_url,
+                            'license_name' => $slide->license_name,
+                            'license_url' => $slide->license_url,
+                            'sort_order' => $slide->sort_order,
+                        ];
+                    })
+                    ->values()
+                    : collect();
+
+                // Ordinary blocks require their own published translation.
+                // A hero can render from its published slides independently
+                // of the legacy parent-block translation.
+                if ($translation === null && ($block->type !== 'hero' || $slides->isEmpty())) {
                     return null;
                 }
 
@@ -114,13 +167,58 @@ class ContentResolver
                     'id' => $block->id,
                     'type' => $block->type,
                     'settings' => $settings,
-                    'content' => $translation->content ?? [],
-                    'data' => $block->type === 'news_panel'
-                        ? ['posts' => $this->latestPosts($locale, self::NEWS_TYPES, (int) ($settings['limit'] ?? 3))]
-                        : [],
+                    'content' => $translation?->content ?? [],
+                    'data' => [
+                        'assets' => $assets,
+                        'slides' => $slides,
+                        'posts' => $block->type === 'news_panel'
+                            ? $this->latestPosts(
+                                $locale,
+                                self::NEWS_TYPES,
+                                (int) ($settings['limit'] ?? 3)
+                            )
+                            : collect(),
+                    ],
                 ];
             })
             ->filter()
+            ->values();
+    }
+
+
+    /**
+     * @param  array<int, mixed>  $ids
+     * @return Collection<string, MediaAsset>
+     */
+    public function assets(array $ids): Collection
+    {
+        $ids = array_values(array_unique(array_filter($ids, fn($id) => is_string($id) && $id !== '')));
+
+        if ($ids === []) {
+            return collect();
+        }
+
+        return MediaAsset::query()->whereIn('id', $ids)->with('translations')->get()->keyBy('id');
+    }
+
+    /**
+     * Published, active pages (except the home page) with their URLs, for the site map.
+     *
+     * @return Collection<int, array{title: string, url: string}>
+     */
+    public function publishedPages(string $locale): Collection
+    {
+        return PageTranslation::query()
+            ->published($locale)
+            ->whereHas('page', fn($q) => $q->where('is_active', true))
+            ->with('page')
+            ->orderBy('title')
+            ->get()
+            ->reject(fn(PageTranslation $t) => $t->page->key === 'home')
+            ->map(fn(PageTranslation $t) => [
+                'title' => $t->title,
+                'url' => $this->pageUrl($t->page, $t, $locale),
+            ])
             ->values();
     }
 
@@ -193,8 +291,8 @@ class ContentResolver
     {
         return PostTranslation::query()
             ->published($locale)
-            ->whereHas('post', fn ($q) => $q->where('is_active', true)->whereIn('type', $types))
-            ->with('post')
+            ->whereHas('post', fn($q) => $q->where('is_active', true)->whereIn('type', $types))
+            ->with(['post.cover.translations', 'post.media.translations'])
             ->orderByRaw('post_translations.published_at desc nulls last');
     }
 
@@ -213,7 +311,7 @@ class ContentResolver
     {
         $version = Cache::get(self::MENU_VERSION, '1');
 
-        return Cache::remember("cms.menu.{$key}.{$locale}.{$version}", 300, fn () => $this->buildMenu($key, $locale));
+        return Cache::remember("cms.menu.{$key}.{$locale}.{$version}", 300, fn() => $this->buildMenu($key, $locale));
     }
 
     /** @return array<int, array<string, mixed>> */
@@ -230,8 +328,8 @@ class ContentResolver
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->with([
-                'translations' => fn ($q) => $q->where('locale', $locale)->where('status', 'published'),
-                'page.translations' => fn ($q) => $q->published($locale),
+                'translations' => fn($q) => $q->where('locale', $locale)->where('status', 'published'),
+                'page.translations' => fn($q) => $q->published($locale),
             ])
             ->get();
 
@@ -334,7 +432,7 @@ class ContentResolver
             $settings = [];
 
             SiteSetting::query()
-                ->with(['translations' => fn ($q) => $q->where('locale', $locale)])
+                ->with(['translations' => fn($q) => $q->where('locale', $locale)])
                 ->get()
                 ->each(function (SiteSetting $setting) use (&$settings): void {
                     $settings[$setting->key] = $setting->is_translatable
